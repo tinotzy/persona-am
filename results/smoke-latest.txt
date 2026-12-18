@@ -1,4 +1,4 @@
-commit=0303154af74e9f44b18a79145f73f1175d1b69c2 run=50223286175 at=2026-12-18T04:15:33Z
+commit=137b8f436b4edec9b76503beabf6bf59da29d6ed run=50226651171 at=2026-12-18T04:42:27Z
 
 == 1. GET / ==
 status=307 redirect=https://persona-am.vercel.app/finder
@@ -6,12 +6,12 @@ status=307 redirect=https://persona-am.vercel.app/finder
 {"ok":false,"error":{"code":"invalid_url","message":"Link TikTok tidak valid. Contoh: https://vt.tiktok.com/xxxx"}} [status=400]
 == 3. /api/video real ==
 status=200 body={"ok":true,"url":"https://www.tiktok.com/@zin.ru4/video/7353172179426544902","video":{"id":"7353172179426544902","title":"PRESET🎟 https://alight.link/JYNov7iKnhd1BxkX9 #alightmotionpreset #lyrics #alightmotion_edit #5mb #am #preset #tumb
-play=https://v16m.tiktokcdn-us.com/9cf86ad40baa68ea0fa54fdaedc8bf2a/6b2507fa/video/to...
+play=https://v19.tiktokcdn-us.com/4bec8f78a90d10869a2f6894ea5136da/6b250e48/video/tos...
 == 4. /api/download meta=1 ==
-{"ok":true,"contentType":"video/mp4","contentLength":5346815,"fileName":"persona-am-video-1797567337157.mp4"} [status=200]
+{"ok":true,"contentType":"video/mp4","contentLength":5346815,"fileName":"persona-am-video-1797568951431.mp4"} [status=200]
 == 5. /api/download stream range 0-4095 ==
 curl_exit=0
-headers: HTTP/2 200 |content-disposition: attachment; filename="persona-am-video-1797567337420.mp4"|content-type: video/mp4|x-content-type-options: nosniff|
+headers: HTTP/2 200 |content-disposition: attachment; filename="persona-am-video-1797568951642.mp4"|content-type: video/mp4|x-content-type-options: nosniff|
 bytes=5346815
 magic=b'\x00\x00\x00 ftypisom'
 == 6. security headers /finder ==
@@ -29,10 +29,13 @@ content-security-policy: default-src 'self'; script-src 'self' 'unsafe-inline'; 
 /offline -> 200
 /opengraph-image -> 200
 /manifest.webmanifest -> 200
-== 8. tombol Aktivasi Premium di /premium ==
+== 8. tombol & form aktivasi di /premium ==
+anchor-header: href="#panel-activation" class="btn btn-accent"
 label: Aktivasi Premium
-kelas: btn btn-accent
-play-store-cta: Buka di Play Store
+form-email: placeholder="nama@gmail.com"
+tombol-kirim: Kirim link
+tombol-tempel: Tempel
+status-box: Status aktivasi akan tampil di sini
 == 9. API premium via server Persona AM ==
 send-email-salah: http=400 body={"ok":false,"error":{"code":"invalid_email","message":"Format email tidak valid. Contoh yang benar: nama@gmail.com"}}
 send-non-gmail: http=400 body={"ok":false,"error":{"code":"invalid_email","message":"Gunakan email Gmail (@gmail.com)."}}
