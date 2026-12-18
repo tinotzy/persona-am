@@ -3,19 +3,20 @@ import { NextResponse } from "next/server";
 /**
  * Penghitung kunjungan situs (visit counter) — hanya untuk publik.
  *
- * Sumber data: layanan counter eksternal gratis tanpa API key.
- * Rantai: counterapi.dev (atomik) → kvdb.io (baca-tulis).
- * Gagal semua → { ok: false, count: null } (jujur, tanpa angka karangan).
+ * Sumber data: Abacus (abacus.jasoncameron.dev) — layanan counter gratis,
+ * tanpa API key: GET /hit/{ns}/{key} (naikkan) dan /get/{ns}/{key} (baca).
+ * Gagal → { ok: false, count: null } (jujur, tanpa angka karangan).
  */
 
 export const runtime = "edge";
 export const dynamic = "force-dynamic";
 
 const UA = "PersonaAM/1.0";
-const COUNTERAPI = "https://api.counterapi.dev/v1/persona-am/visits";
-const KVDB = "https://kvdb.io/persona-am-visits";
+const ABACUS = "https://abacus.jasoncameron.dev";
+const NS = "persona-am.vercel.app"; // namespace = domain situs (disarankan Abacus)
+const KEY = "visits";
 
-/** Ambil angka dari berbagai bentuk respons (angka polos, {count}, {value}, nested). */
+/** Ambil angka dari berbagai bentuk respons ({value}, {count}, angka polos, nested). */
 function parseCount(text: string): number | null {
   const t = text.trim();
   if (/^\d+$/.test(t)) return Number(t);
@@ -31,13 +32,13 @@ function parseCount(text: string): number | null {
     if (typeof v === "string" && /^\d+$/.test(v)) return Number(v);
     if (v && typeof v === "object") {
       const o = v as Record<string, unknown>;
-      for (const k of ["count", "value", "count_value", "total"]) {
+      for (const k of ["value", "count", "total", "count_value"]) {
         if (k in o) {
           const c = walk(o[k], depth + 1);
           if (c !== null) return c;
         }
       }
-      for (const k of ["data", "counter", "result"]) {
+      for (const k of ["data", "result", "counter"]) {
         if (k in o) {
           const c = walk(o[k], depth + 1);
           if (c !== null) return c;
@@ -49,18 +50,19 @@ function parseCount(text: string): number | null {
   return walk(data, 0);
 }
 
-async function fetchText(url: string, init?: RequestInit): Promise<string | null> {
+async function abacusCall(action: "hit" | "get"): Promise<number | null> {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 5_000);
   try {
-    const r = await fetch(url, {
-      ...init,
+    const r = await fetch(`${ABACUS}/${action}/${NS}/${KEY}`, {
       cache: "no-store",
-      headers: { "User-Agent": UA, ...(init?.headers ?? {}) },
+      headers: { "User-Agent": UA, Accept: "application/json" },
       signal: ctrl.signal,
     });
+    // Counter belum pernah dibuat → berarti belum ada kunjungan.
+    if (r.status === 404 && action === "get") return 0;
     if (!r.ok) return null;
-    return await r.text();
+    return parseCount(await r.text());
   } catch {
     return null;
   } finally {
@@ -68,40 +70,12 @@ async function fetchText(url: string, init?: RequestInit): Promise<string | null
   }
 }
 
-async function fromCounterapi(hit: boolean): Promise<number | null> {
-  const text = await fetchText(hit ? `${COUNTERAPI}/up` : COUNTERAPI);
-  return text === null ? null : parseCount(text);
-}
-
-async function fromKvdb(hit: boolean): Promise<number | null> {
-  const curText = await fetchText(KVDB);
-  const cur = curText === null ? null : parseInt(curText.trim(), 10);
-  const base = cur !== null && Number.isFinite(cur) ? cur : 0;
-  if (!hit) return curText === null ? null : base;
-  const next = base + 1;
-  const ok = await fetchText(KVDB, {
-    method: "PUT",
-    headers: { "Content-Type": "text/plain" },
-    body: String(next),
-  });
-  return ok === null ? null : next;
-}
-
 export async function GET(req: Request) {
   const hit = new URL(req.url).searchParams.get("hit") === "1";
-
-  const counter = await fromCounterapi(hit);
-  if (counter !== null) {
-    return NextResponse.json({ ok: true, count: counter, src: "counterapi" });
-  }
-
-  const kv = await fromKvdb(hit);
-  if (kv !== null) {
-    return NextResponse.json({ ok: true, count: kv, src: "kvdb" });
-  }
-
-  return NextResponse.json(
-    { ok: false, count: null, src: null, message: "Layanan penghitung tidak tersedia" },
-    { status: 200 },
-  );
+  const count = await abacusCall(hit ? "hit" : "get");
+  const body =
+    count !== null
+      ? { ok: true, count, src: "abacus" }
+      : { ok: false, count: null, src: null, message: "Layanan penghitung tidak tersedia" };
+  return NextResponse.json(body, { headers: { "Cache-Control": "no-store" } });
 }

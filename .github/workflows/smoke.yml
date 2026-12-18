@@ -95,8 +95,8 @@ jobs:
           say "verify-link-palsu: $(curl -sS -m 40 -o /tmp/p4.json -w 'http=%{http_code}' -X POST -H 'Content-Type: application/json' -d '{"email":"personaam.smoke.20261218@gmail.com","link":"https://example.com/fake"}' "$BASE/api/premium/verify") body=$(cat /tmp/p4.json)"
           say "verify-link-http: $(curl -sS -m 20 -o /tmp/p5.json -w 'http=%{http_code}' -X POST -H 'Content-Type: application/json' -d '{"email":"personaam.smoke.20261218@gmail.com","link":"http://example.com/x"}' "$BASE/api/premium/verify") body=$(cat /tmp/p5.json)"
           say "== 10. penghitung kunjungan =="
-          UP=$(curl -sS --max-time 8 "https://api.counterapi.dev/v1/persona-am/visits/up" 2>&1 | head -c 200 || echo GAGAL)
-          say "upstream-counterapi: $UP"
+          UP=$(curl -sS --max-time 8 "https://abacus.jasoncameron.dev/hit/persona-am.vercel.app/visits" 2>&1 | head -c 200 || echo GAGAL)
+          say "upstream-abacus: $UP"
           VIS=$(curl -sS --max-time 10 "$BASE/api/visits" 2>&1 | head -c 300 || echo GAGAL)
           say "api-visits-get: $VIS"
           HIT=$(curl -sS --max-time 10 "$BASE/api/visits?hit=1" 2>&1 | head -c 300 || echo GAGAL)
