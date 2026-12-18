@@ -1,4 +1,4 @@
-commit=da490d3f601a7a59cf0f78bfb013e079cee85536 run=50216287127 at=2026-12-18T03:19:49Z
+commit=0cd440862cd45bb82fce586a599012ca92d2c586 run=50216718379 at=2026-12-18T03:23:08Z
 
 == 1. GET / ==
 status=307 redirect=https://persona-am.vercel.app/finder
@@ -6,13 +6,26 @@ status=307 redirect=https://persona-am.vercel.app/finder
 {"ok":false,"error":{"code":"invalid_url","message":"Link TikTok tidak valid. Contoh: https://vt.tiktok.com/xxxx"}} [status=400]
 == 3. /api/video real ==
 status=200 body={"ok":true,"url":"https://www.tiktok.com/@zin.ru4/video/7353172179426544902","video":{"id":"7353172179426544902","title":"PRESET🎟 https://alight.link/JYNov7iKnhd1BxkX9 #alightmotionpreset #lyrics #alightmotion_edit #5mb #am #preset #tumb
-play=https://v16m.tiktokcdn-us.com/49777a787cea1c81a0270643ed915b3c/6b24fae9/video/to...
+play=https://v19.tiktokcdn-us.com/09b6b1196bf208c9344cc7c5a6e1a259/6b24fbaf/video/tos...
 == 4. /api/download meta=1 ==
-{"ok":true,"contentType":"video/mp4","contentLength":5346815,"fileName":"persona-am-video-1797563992489.mp4"} [status=200]
+{"ok":true,"contentType":"video/mp4","contentLength":5346815,"fileName":"persona-am-video-1797564190490.mp4"} [status=200]
 == 5. /api/download stream range 0-4095 ==
 curl_exit=0
-headers: HTTP/2 200 |content-disposition: attachment; filename="persona-am-video-1797563992702.mp4"|content-type: video/mp4|x-content-type-options: nosniff|
+headers: HTTP/2 200 |content-disposition: attachment; filename="persona-am-video-1797564190588.mp4"|content-type: video/mp4|x-content-type-options: nosniff|
 bytes=5346815
 magic=b'\x00\x00\x00 ftypisom'
 == 6. security headers /finder ==
 content-security-policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'|referrer-policy: strict-origin-when-cross-origin|x-content-type-options: nosniff|x-frame-options: DENY|
+== 7. semua halaman ==
+/premium -> 200
+/finder -> 200
+/downloader -> 200
+/activity -> 200
+/favorites -> 200
+/library -> 200
+/settings -> 200
+/guide -> 200
+/developer -> 200
+/offline -> 200
+/opengraph-image -> 200
+/manifest.webmanifest -> 200
