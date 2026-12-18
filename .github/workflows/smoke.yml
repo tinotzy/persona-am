@@ -1,0 +1,44 @@
+name: smoke-live
+
+# Uji API live terhadap deployment Vercel (endpoint produksi).
+on:
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Hit live endpoints
+        run: |
+          set -u
+          BASE="https://persona-am.vercel.app"
+          TIK="https://www.tiktok.com/@zin.ru4/video/7353172179426544902"
+
+          echo "== 1. GET / =="
+          curl -s -o /dev/null -w "status=%{http_code} redirect=%{redirect_url}\n" "$BASE/"
+
+          echo "== 2. GET /api/finder (invalid) =="
+          curl -s -w "\nstatus=%{http_code}\n" "$BASE/api/finder?url=nope"
+
+          echo "== 3. GET /api/video (real URL) =="
+          curl -s -o /tmp/video.json -w "status=%{http_code}\n" "$BASE/api/video?url=$(python3 -c 'import urllib.parse,sys;print(urllib.parse.quote(sys.argv[1],safe=""))' "$TIK")"
+          head -c 260 /tmp/video.json; echo
+
+          PLAY=$(python3 -c "import json;print(json.load(open('/tmp/video.json'))['video']['play'])")
+
+          echo "== 4. GET /api/download meta=1 =="
+          curl -s -w "\nstatus=%{http_code}\n" "$BASE/api/download?meta=1&url=$(python3 -c 'import urllib.parse,sys;print(urllib.parse.quote(sys.argv[1],safe=""))' "$PLAY")"
+
+          echo "== 5. GET /api/download streaming (range 0-4095) =="
+          curl -s -r 0-4095 -D /tmp/h.txt -o /tmp/part.bin \
+            "$BASE/api/download?url=$(python3 -c 'import urllib.parse,sys;print(urllib.parse.quote(sys.argv[1],safe=""))' "$PLAY")"
+          echo "--- headers ---"
+          grep -iE "^HTTP|content-type|content-disposition|content-length" /tmp/h.txt || true
+          echo "--- body ---"
+          echo "bytes=$(wc -c < /tmp/part.bin)"
+          file /tmp/part.bin
+          python3 -c "d=open('/tmp/part.bin','rb').read(16); print('magic=', d[:12])"
+
+          echo "== 6. Security headers =="
+          curl -s -D - -o /dev/null "$BASE/finder" | grep -iE "content-security-policy|x-frame|x-content-type|referrer" | head -5
