@@ -51,15 +51,6 @@ const FEATURES = [
   },
 ];
 
-const STACK = [
-  ["Framework", "Next.js (App Router) + React"],
-  ["Bahasa", "TypeScript (strict mode)"],
-  ["Styling", "Tailwind CSS v4"],
-  ["Animasi", "CSS transitions & keyframes (hormati reduced-motion)"],
-  ["Deployment", "Vercel"],
-  ["Storage", "localStorage per perangkat (IndexedDB tidak diperlukan)"],
-];
-
 export default function DeveloperPage() {
   return (
     <div>
@@ -110,15 +101,16 @@ export default function DeveloperPage() {
         </div>
       </section>
 
-      {/* Info versi & stack */}
+      {/* Info versi — informasi publik saja */}
       <section className="panel panel-ticks mb-5 p-5 sm:p-6">
         <p className="mono mb-4 text-[11px] tracking-[0.16em] text-mute uppercase">Info versi</p>
         <dl>
           {[
             ["Versi", `v${APP_VERSION} (Persona AM)`],
             ["Developer", DEVELOPER],
+            ["Pengembangan", "Dikembangkan sepenuhnya oleh TinoXD"],
             ["Status", "Proyek independen — bukan produk resmi Alight Motion"],
-            ...STACK,
+            ["Platform", "Web — optimal untuk Android"],
           ].map(([k, v]) => (
             <div key={k} className="flex justify-between gap-4 border-b border-line py-2.5 text-[13px] last:border-0">
               <dt className="text-mute">{k}</dt>

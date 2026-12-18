@@ -85,6 +85,8 @@ jobs:
           done
           FOOT=$(curl -s "$BASE/finder" | grep -c 'github.com/tinotzy' || true)
           say "/finder github-links=$FOOT (harus 0)"
+          TECH=$(curl -s "$BASE/developer" | grep -c 'Next\.js\|Tailwind\|TypeScript\|App Router' || true)
+          say "/developer tech-stack-mentions=$TECH (harus 0)"
 
           say "== 9. API premium via server Persona AM =="
           say "send-email-salah: $(curl -sS -m 20 -o /tmp/p1.json -w 'http=%{http_code}' -X POST -H 'Content-Type: application/json' -d '{"email":"bukan-email"}' "$BASE/api/premium/send") body=$(cat /tmp/p1.json)"
