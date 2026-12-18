@@ -148,6 +148,20 @@ export async function GET(request: Request): Promise<Response> {
       "Cache-Control": "no-store",
       "X-Content-Type-Options": "nosniff",
     });
+
+    // DIAGNOSTIK: &diag=stub → stream kecil dengan header yang sama persis
+    // (memisahkan masalah header vs badan upstream).
+    if (searchParams.get("diag") === "stub") {
+      const payload = new TextEncoder().encode("STUB_STREAM_OK").buffer;
+      const stubStream = new ReadableStream<Uint8Array>({
+        start(controller) {
+          controller.enqueue(new Uint8Array(payload));
+          controller.close();
+        },
+      });
+      return new Response(stubStream, { status: 200, headers });
+    }
+
     // Catatan: Content-Length TIDAK di-set manual — platform (Vercel) dapat
     // mengompresi respons sehingga panjang badan berbeda; biarkan transfer
     // encoding yang menghitung.
