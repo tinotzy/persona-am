@@ -14,11 +14,13 @@ function sanitizeFileName(name: string): string {
 }
 
 /**
- * Validasi URL redirect satu per satu (tiap hop wajib lolos allowlist).
+ * Validasi URL redirect satu per satu (tiap hop wajib lolos allowlist),
+ * lalu kembalikan Response 200 pertama TANPA konsumsi body — dipakai
+ * langsung oleh pemanggil (satu fetch saja, tanpa request ganda).
  * `redirect: "manual"` agar tidak pernah mengikuti link ke host asing (SSRF).
  */
-async function resolveAllowed(initialUrl: string): Promise<
-  { ok: true; url: string } | { ok: false; reason: string }
+async function fetchWithAllowedRedirects(initialUrl: string): Promise<
+  { ok: true; res: Response; finalHost: string } | { ok: false; reason: string }
 > {
   let current = initialUrl;
   for (let i = 0; i <= MAX_REDIRECTS; i++) {
@@ -29,7 +31,7 @@ async function resolveAllowed(initialUrl: string): Promise<
       res = await fetch(parsed, {
         method: "GET",
         redirect: "manual",
-        signal: AbortSignal.timeout(20_000),
+        signal: AbortSignal.timeout(25_000),
         headers: {
           Accept: "*/*",
           "User-Agent": "PersonaAM/1.0 (+https://github.com/tinotzy/persona-am)",
@@ -59,8 +61,18 @@ async function resolveAllowed(initialUrl: string): Promise<
       return { ok: false, reason: `Sumber unduhan membalas kode ${res.status}.` };
     }
 
-    // Lolos: kembalikan URL final untuk dibaca (body sudah terbuka).
-    return { ok: true, url: parsed };
+    let host = "";
+    try {
+      host = new URL(parsed).hostname;
+    } catch {
+      host = "";
+    }
+    if (!isAllowedDownloadHost(host)) {
+      void res.body?.cancel().catch(() => undefined);
+      return { ok: false, reason: "Host sumber tidak diizinkan." };
+    }
+    // Lolos: body belum dibaca — serahkan ke pemanggil.
+    return { ok: true, res, finalHost: host };
   }
   return { ok: false, reason: "Terlalu banyak redirect unduhan." };
 }
@@ -91,31 +103,18 @@ export async function GET(request: Request): Promise<Response> {
     return apiError(400, "invalid_url", "URL unduhan tidak diizinkan. Hanya host media resmi.");
   }
 
+  let step = "validate";
   try {
-    const resolved = await resolveAllowed(parsed);
-    if (!resolved.ok) {
-      return apiError(502, "upstream_failed", resolved.reason);
+    step = "fetch-upstream";
+    const upstream = await fetchWithAllowedRedirects(parsed);
+    if (!upstream.ok) {
+      return apiError(502, "upstream_failed", upstream.reason);
     }
+    const res = upstream.res;
 
-    // Fetch ulang final (body utuh) — URL sudah diverifikasi.
-    const res = await fetch(resolved.url, {
-      method: "GET",
-      redirect: "manual",
-      signal: AbortSignal.timeout(45_000),
-      headers: {
-        Accept: "*/*",
-        "User-Agent": "PersonaAM/1.0 (+https://github.com/tinotzy/persona-am)",
-      },
-    });
-
-    if (!res.ok || !res.body) {
-      return apiError(502, "upstream_failed", `Sumber unduhan membalas kode ${res.status}.`);
-    }
-
-    const finalUrl = res.url ? new URL(res.url) : null;
-    if (finalUrl && !isAllowedDownloadHost(finalUrl.hostname)) {
-      void res.body.cancel().catch(() => undefined);
-      return apiError(502, "upstream_failed", "URL final tidak diizinkan.");
+    step = "inspect";
+    if (!res.body) {
+      return apiError(502, "upstream_failed", "Sumber unduhan tidak menyediakan badan berkas.");
     }
 
     const contentType = res.headers.get("content-type") ?? "application/octet-stream";
@@ -131,6 +130,7 @@ export async function GET(request: Request): Promise<Response> {
     const fileName = sanitizeFileName(`persona-am-${type}-${Date.now()}.${ext}`);
 
     if (metaOnly) {
+      step = "meta";
       void res.body.cancel().catch(() => undefined);
       const body: DownloadMetaResponse = {
         ok: true,
@@ -141,6 +141,7 @@ export async function GET(request: Request): Promise<Response> {
       return Response.json(body, { status: 200, headers: { "Cache-Control": "no-store" } });
     }
 
+    step = "stream";
     const headers = new Headers({
       "Content-Type": contentType,
       "Content-Disposition": `attachment; filename="${fileName}"`,
@@ -152,7 +153,16 @@ export async function GET(request: Request): Promise<Response> {
     // encoding yang menghitung.
 
     return new Response(res.body, { status: 200, headers });
-  } catch {
-    return apiError(500, "internal", "Gagal memproses unduhan.");
+  } catch (err) {
+    // DIAGNOSTIK SEMENTARA (status 200 agar terlihat pada pengujian).
+    const e = err as Error;
+    return Response.json(
+      {
+        ok: false,
+        error: { code: "internal", message: "Gagal memproses unduhan." },
+        diag: { step, name: e?.name, message: e?.message, stack: e?.stack?.split("\n").slice(0, 4) },
+      },
+      { status: 200, headers: { "Cache-Control": "no-store" } },
+    );
   }
 }
