@@ -69,11 +69,14 @@ jobs:
           say "/opengraph-image -> $(curl -s -o /dev/null -w '%{http_code}' "$BASE/opengraph-image")"
           say "/manifest.webmanifest -> $(curl -s -o /dev/null -w '%{http_code}' "$BASE/manifest.webmanifest")"
 
-          say "== 8. tombol Aktivasi Premium di /premium =="
+          say "== 8. tombol & form aktivasi di /premium =="
           PREM=$(curl -s "$BASE/premium")
+          say "anchor-header: $(echo "$PREM" | grep -o 'href="#panel-activation" class="btn btn-accent"' | head -1)"
           say "label: $(echo "$PREM" | grep -o 'Aktivasi Premium' | head -1)"
-          say "kelas: $(echo "$PREM" | grep -o 'btn btn-accent[^"]*' | head -1)"
-          say "play-store-cta: $(echo "$PREM" | grep -o 'Buka di Play Store' | head -1)"
+          say "form-email: $(echo "$PREM" | grep -o 'placeholder="nama@gmail.com"' | head -1)"
+          say "tombol-kirim: $(echo "$PREM" | grep -o 'Kirim link' | head -1)"
+          say "tombol-tempel: $(echo "$PREM" | grep -o 'Tempel' | head -1)"
+          say "status-box: $(echo "$PREM" | grep -o 'Status aktivasi akan tampil di sini' | head -1)"
 
           say "== 9. API premium via server Persona AM =="
           say "send-email-salah: $(curl -sS -m 20 -o /tmp/p1.json -w 'http=%{http_code}' -X POST -H 'Content-Type: application/json' -d '{"email":"bukan-email"}' "$BASE/api/premium/send") body=$(cat /tmp/p1.json)"
