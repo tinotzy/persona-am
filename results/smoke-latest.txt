@@ -1,50 +1,1 @@
-commit=022a36de67067e805913c499b854a73f793cb0c8 run=50253601574 at=2026-12-18T08:05:59Z
-
-== 1. GET / ==
-status=307 redirect=https://persona-am.vercel.app/finder
-== 2. /api/finder invalid ==
-{"ok":false,"error":{"code":"invalid_url","message":"Link TikTok tidak valid. Contoh: https://vt.tiktok.com/xxxx"}} [status=400]
-== 3. /api/video real ==
-status=200 body={"ok":true,"url":"https://www.tiktok.com/@zin.ru4/video/7353172179426544902","video":{"id":"7353172179426544902","title":"PRESET🎟 https://alight.link/JYNov7iKnhd1BxkX9 #alightmotionpreset #lyrics #alightmotion_edit #5mb #am #preset #tumb
-play=https://v19.tiktokcdn-us.com/c44b8960d8622277c1d5f154dbecbaa9/6b253dfd/video/tos...
-== 4. /api/download meta=1 ==
-{"ok":true,"contentType":"video/mp4","contentLength":5346815,"fileName":"persona-am-video-1797581164103.mp4"} [status=200]
-== 5. /api/download stream range 0-4095 ==
-curl_exit=0
-headers: HTTP/2 200 |content-disposition: attachment; filename="persona-am-video-1797581164388.mp4"|content-type: video/mp4|x-content-type-options: nosniff|
-bytes=5346815
-magic=b'\x00\x00\x00 ftypisom'
-== 6. security headers /finder ==
-content-security-policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'|referrer-policy: strict-origin-when-cross-origin|x-content-type-options: nosniff|x-frame-options: DENY|
-== 7. semua halaman ==
-/premium -> 200
-/finder -> 200
-/downloader -> 200
-/activity -> 200
-/favorites -> 200
-/library -> 200
-/settings -> 200
-/guide -> 200
-/developer -> 200
-/offline -> 200
-/opengraph-image -> 200
-/manifest.webmanifest -> 200
-== 8. tombol & form aktivasi di /premium ==
-anchor-header: href="#panel-activation" class="btn btn-accent"
-label: Aktivasi Premium
-form-email: placeholder="nama@gmail.com"
-tombol-aktivasi: <span>Aktivasi</span>
-tombol-tempel: Tempel
-status-box: Status aktivasi akan tampil di sini
-== 8b. tidak ada tautan GitHub repo di halaman ==
-/premium github-links=0 (harus 0)
-/developer github-links=0 (harus 0)
-/guide github-links=0 (harus 0)
-/finder github-links=0 (harus 0)
-/developer tech-stack-mentions=2 (harus 0)
-== 9. API premium via server Persona AM ==
-send-email-salah: http=400 body={"ok":false,"error":{"code":"invalid_email","message":"Format email tidak valid. Contoh yang benar: nama@gmail.com"}}
-send-non-gmail: http=400 body={"ok":false,"error":{"code":"invalid_email","message":"Gunakan email Gmail (@gmail.com)."}}
-send-valid: http=200 body={"ok":true,"outcome":"ok","message":"Magic link berhasil dikirim ke email!"}
-verify-link-palsu: http=200 body={"ok":true,"outcome":"fail","message":"Gagal mengekstrak oobCode."}
-verify-link-http: http=400 body={"ok":false,"error":{"code":"invalid_link","message":"Magic link tidak valid. Hanya link https:// yang diterima."}}
+public-info-check 2026-12-18T08:08:03Z
