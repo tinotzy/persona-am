@@ -8,6 +8,7 @@ import { TopBar } from "@/components/layout/top-bar";
 import { Drawer } from "@/components/layout/drawer";
 import { Footer } from "@/components/layout/footer";
 import { SWRegister } from "@/components/layout/sw-register";
+import { RevealDriver } from "@/components/layout/reveal-driver";
 
 /**
  * Kerangka aplikasi: sidebar (desktop), topbar + bottom nav + drawer (mobile),
@@ -19,6 +20,7 @@ export function AppFrame({ children }: { children: ReactNode }) {
 
   return (
     <div className="relative z-10 min-h-dvh">
+      <RevealDriver />
       <SWRegister />
       <Sidebar />
       <TopBar onOpenMenu={() => setMenuOpen(true)} />
