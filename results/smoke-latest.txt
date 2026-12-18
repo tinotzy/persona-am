@@ -1,4 +1,4 @@
-commit=25fa7232c832691fe55b50b8397221ec3813e2d0 run=50256013569 at=2026-12-18T08:21:32Z
+commit=15f81fde746a3e50bb95ded4dca04591086ee565 run=50256666844 at=2026-12-18T08:25:44Z
 
 == 1. GET / ==
 status=307 redirect=https://persona-am.vercel.app/finder
@@ -6,12 +6,12 @@ status=307 redirect=https://persona-am.vercel.app/finder
 {"ok":false,"error":{"code":"invalid_url","message":"Link TikTok tidak valid. Contoh: https://vt.tiktok.com/xxxx"}} [status=400]
 == 3. /api/video real ==
 status=200 body={"ok":true,"url":"https://www.tiktok.com/@zin.ru4/video/7353172179426544902","video":{"id":"7353172179426544902","title":"PRESET🎟 https://alight.link/JYNov7iKnhd1BxkX9 #alightmotionpreset #lyrics #alightmotion_edit #5mb #am #preset #tumb
-play=https://v16m.tiktokcdn-us.com/1a160a3670e409e289025556c187fc62/6b2541a0/video/to...
+play=https://v19.tiktokcdn-us.com/867340470126490754c42c23dc4fd38b/6b25429c/video/tos...
 == 4. /api/download meta=1 ==
-{"ok":true,"contentType":"video/mp4","contentLength":5346815,"fileName":"persona-am-video-1797582095517.mp4"} [status=200]
+{"ok":true,"contentType":"video/mp4","contentLength":5346815,"fileName":"persona-am-video-1797582347412.mp4"} [status=200]
 == 5. /api/download stream range 0-4095 ==
 curl_exit=0
-headers: HTTP/2 200 |content-disposition: attachment; filename="persona-am-video-1797582095711.mp4"|content-type: video/mp4|x-content-type-options: nosniff|
+headers: HTTP/2 200 |content-disposition: attachment; filename="persona-am-video-1797582347671.mp4"|content-type: video/mp4|x-content-type-options: nosniff|
 bytes=5346815
 magic=b'\x00\x00\x00 ftypisom'
 == 6. security headers /finder ==
@@ -49,7 +49,7 @@ send-valid: http=200 body={"ok":true,"outcome":"ok","message":"Magic link berhas
 verify-link-palsu: http=200 body={"ok":true,"outcome":"fail","message":"Gagal mengekstrak oobCode."}
 verify-link-http: http=400 body={"ok":false,"error":{"code":"invalid_link","message":"Magic link tidak valid. Hanya link https:// yang diterima."}}
 == 10. penghitung kunjungan ==
-upstream-counterapi: {"code":"410","deprecated":true,"docs":"https://docs.counterapi.dev/api/endpoints/v2/","message":"This API version (v1) is deprecated and no longer available. Please migrate to v2."}
+upstream-abacus: {"value":1}
 api-visits-get: {"ok":false,"count":null,"src":null,"message":"Layanan penghitung tidak tersedia"}
 api-visits-hit: {"ok":false,"count":null,"src":null,"message":"Layanan penghitung tidak tersedia"}
 visits-counter: GAGAL
