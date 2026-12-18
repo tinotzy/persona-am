@@ -48,7 +48,7 @@ const FEATURES = [
   {
     icon: ShieldCheck,
     title: "Tanpa akun & aman",
-    desc: "Tanpa login, tanpa password, tanpa magic link — semua data tetap di perangkatmu.",
+    desc: "Tanpa login dan tanpa password — semua data lokal tetap di perangkatmu.",
   },
 ];
 

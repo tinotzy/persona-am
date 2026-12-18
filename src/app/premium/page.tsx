@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
-import { Crown, RotateCcw, ShieldCheck, Store, Wrench } from "lucide-react";
+import { Crown, RotateCcw, ShieldCheck, Store, Wrench, Zap } from "lucide-react";
 import { PageHeader } from "@/components/ui/logo";
 import { Accordion } from "@/components/premium/accordion";
-import { ActivationCta } from "@/components/premium/activation-cta";
+import { ActivationFlow } from "@/components/premium/activation-flow";
 import { PLAY_STORE_URL, REPO_URL } from "@/lib/constants";
 import { FAQ, RESTORE, STEPS, TROUBLESHOOT } from "@/lib/premium-content";
 
 export const metadata: Metadata = {
-  title: "AM Premium — Panduan aktivasi resmi",
+  title: "AM Premium — Aktivasi & panduan resmi",
   description:
-    "Informasi membership resmi Alight Motion: cara berlangganan, memulihkan pembelian, troubleshooting, dan FAQ. Tanpa magic link, tanpa password.",
+    "Aktivasi premium lewat magic link Gmail (diverifikasi server), panduan berlangganan resmi, restore purchase, troubleshooting, dan FAQ. Tanpa password.",
 };
 
 function Panel({
@@ -34,9 +34,14 @@ export default function PremiumPage() {
     <div>
       <PageHeader
         eyebrow="am premium"
-        title="Panduan Premium resmi"
-        description="Pusat informasi keanggotaan Alight Motion: cara berlangganan, memulihkan pembelian, dan menyelesaikan masalah — seluruhnya lewat jalur resmi."
-        action={<ActivationCta />}
+        title="Premium resmi"
+        description="Aktifkan premium lewat magic link dari email Gmail kamu, atau ikuti panduan berlangganan resmi — tanpa password, tanpa akun pihak ketiga."
+        action={
+          <a href="#panel-activation" className="btn btn-accent">
+            <Zap size={15} aria-hidden />
+            <span>Aktivasi Premium</span>
+          </a>
+        }
       />
 
       {/* Catatan keamanan */}
@@ -49,14 +54,19 @@ export default function PremiumPage() {
           <ShieldCheck size={18} aria-hidden />
         </span>
         <div>
-          <h2 className="display text-[15px]">Keamanan akunmu, jalur resmi saja</h2>
+          <h2 className="display text-[15px]">Aktivasi aman: HTTPS, tanpa password</h2>
           <p className="mt-1.5 text-[13px] leading-relaxed text-dim">
-            Persona AM <b className="text-ink">tidak pernah</b> meminta password, email login, atau
-            magic link Alight Motion. Aktivasi otomatis pihak ketiga tidak digunakan karena tidak
-            dapat diverifikasi keamanannya. Semua langkah premium dilakukan di aplikasi resmi.
+            Persona AM <b className="text-ink">tidak pernah</b> meminta password. Email dan magic
+            link hanya dikirim lewat HTTPS ke layanan aktivasi (api.qsr.web.id) untuk proses ini —
+            tidak dicatat ke log dan tidak diteruskan ke pihak lain. Status{" "}
+            <b className="text-ink">Premium aktif</b> hanya ditampilkan bila server verifikasi
+            benar-benar mengonfirmasi. Jangan bagikan magic link ke siapa pun.
           </p>
         </div>
       </div>
+
+      {/* Alur aktivasi — fitur utama AM Premium */}
+      <ActivationFlow />
 
       <div className="grid gap-4">
         <Panel title="cara berlangganan resmi">

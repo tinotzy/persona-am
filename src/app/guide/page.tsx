@@ -42,7 +42,7 @@ const GUIDES = [
     icon: ShieldCheck,
     step: "06",
     title: "Privasi & keamanan",
-    body: "Persona AM tidak meminta akun, password, atau magic link. Riwayat tidak pernah diunggah ke server. Permintaan pencarian lewat server Persona AM hanya untuk memproses link ke layanan upstream.",
+    body: "Persona AM tidak pernah meminta akun atau password. Riwayat tidak pernah diunggah ke server. Magic link hanya dipakai di fitur aktivasi Premium — kamu menempelnya sendiri, tidak dicatat ke log, dan hanya dikirim ke layanan aktivasi via HTTPS.",
   },
 ];
 

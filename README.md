@@ -11,7 +11,7 @@ Proyek independen oleh **[TinoXD](https://github.com/tinotzy)** · v1.0.0
 
 | Fitur | Rute | Keterangan |
 | --- | --- | --- |
-| **AM Premium** | `/premium` | Pusat informasi & panduan aktivasi resmi (langganan, restore, troubleshooting, FAQ). **Tanpa magic link, tanpa password.** |
+| **AM Premium** | `/premium` | **Alur aktivasi lengkap**: input email Gmail → Kirim link (Tempel/Hapus, cooldown) → panel magic link → Proses verifikasi → status **Premium aktif hanya bila respons server mengonfirmasi**. Plus panduan langganan resmi, restore, troubleshooting, FAQ. Tanpa password. |
 | **AM Finder** | `/finder` | Cari link preset Alight Motion dari URL TikTok (validasi ketat, status layanan jujur, kartu preset dengan Buka/Salin/Bagikan/Simpan). |
 | **Downloader** | `/downloader` | Info video TikTok + pratinjau + unduh MP4/MP3 lewat proxy server dengan allowlist host. |
 | **Activity** | `/activity` | Riwayat pencarian: cari, filter favorit, hapus satu/semua (dengan konfirmasi), waktu & link tersimpan. |
@@ -84,6 +84,8 @@ Semua permintaan keluar diproses **server-side** lewat API route Persona AM — 
 | `GET /api/finder?url=` | Cari preset + info video | `www.tikwm.com/api` + `api.nexadev.my.id/api/ampreset` | **tikwm: teruji hidup** (respons nyata diverifikasi). **nexadev ampreset: tidak pasti** — adapter menampilkan status jujur (`aktif`/`tidak tersedia`/`timeout`/`gagal`), tidak pernah mengarang hasil. |
 | `GET /api/video?url=` | Info video untuk downloader | `www.tikwm.com/api` | Teruji hidup. |
 | `GET /api/download?url=&type=&meta=1` | Proxy unduhan (stream + `Content-Disposition`) | Host media allowlist: `tikwm.com`, `tiktokcdn*.com` | Validasi tiap hop redirect, maks 200 MB, rate limit. |
+| `POST /api/premium/send` | Kirim permintaan magic link aktivasi | `api.qsr.web.id/alight/send` | **Teruji hidup** (audit 2026-12-18: `200 {"status":true,"message":"Magic link berhasil dikirim ke email!"}`). Server-side penuh: apikey tidak pernah ke frontend, email tidak dicatat ke log. |
+| `POST /api/premium/verify` | Proses magic link → hasil aktivasi | `api.qsr.web.id/alight/verify` | **Teruji hidup** (link palsu → `400 {"status":false,"error":"Gagal mengekstrak oobCode."}` — error jujur). Klaim "Premium aktif" **hanya** dari respons `status:true` server verifikasi. |
 
 Respons finder selalu menyertakan blok `sources` yang menjelaskan status tiap layanan — bila layanan mati, pengguna melihat keterangan apa adanya.
 
@@ -91,7 +93,6 @@ Respons finder selalu menyertakan blok `sources` yang menjelaskan status tiap la
 
 | Endpoint | Alasan |
 | --- | --- |
-| `api.qsr.web.id/alight/send` & `/verify` | Alur magic-link login pihak ketiga. **Sengaja tidak diintegrasikan** (risiko keamanan: magic link = akses akun). AM Premium menjadi pusat informasi jalur resmi. |
 | `api.allorigins.win/raw` | Proxy umum; tidak dapat diverifikasi (tidak merespons) dan tidak dijadikan fondasi. Dihapus total. |
 
 ## Keamanan
@@ -102,7 +103,7 @@ Respons finder selalu menyertakan blok `sources` yang menjelaskan status tiap la
 - Rate limiter in-memory per IP (best-effort per instance serverless) + header `Retry-After`.
 - Header keamanan: CSP, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy` — tanpa `X-Powered-By`.
 - Semua request API dari klien hanya ke origin yang sama (`connect-src 'self'`).
-- Tidak ada penyimpanan password, magic link, atau token autentikasi. Tidak ada API key di frontend.
+- Tidak ada penyimpanan password atau token autentikasi. Magic link hanya diteruskan sekali-jalan lewat HTTPS ke layanan aktivasi dan **tidak pernah dicatat ke log**; API key layanan hanya ada di server.
 - Data riwayat/favorit/library hanya di `localStorage` perangkat; data rusak dibersihkan otomatis tanpa menghentikan aplikasi.
 
 ## Konfigurasi environment
@@ -114,6 +115,7 @@ Tidak ada variabel wajib — aplikasi langsung jalan. Opsional:
 | `NEXT_PUBLIC_SITE_URL` | `https://persona-am.vercel.app` | Base URL untuk metadata Open Graph. |
 | `UPSTREAM_TIMEOUT_MS` | `12000` | Timeout panggilan upstream (3000–30000). |
 | `RATE_LIMIT_PER_MIN` | `15` | Batas request API per IP per menit (1–120). |
+| `QSR_API_KEY` | `qsr` | API key layanan aktivasi qsr — **hanya di server** (tidak pernah dikirim ke frontend). |
 
 Tidak ada secret yang di-commit. Gunakan `.env.local` bila menambah variabel di masa depan.
 

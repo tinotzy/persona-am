@@ -75,10 +75,12 @@ jobs:
           say "kelas: $(echo "$PREM" | grep -o 'btn btn-accent[^"]*' | head -1)"
           say "play-store-cta: $(echo "$PREM" | grep -o 'Buka di Play Store' | head -1)"
 
-          say "== 9. audit API qsr (referensi AM Premium) =="
-          say "send: $(curl -sS -m 35 -o /tmp/qsr-send.json -w 'http=%{http_code}' 'https://api.qsr.web.id/alight/send?apikey=qsr&email=personaam.audit@example.com') body=$(head -c 400 /tmp/qsr-send.json)"
-          say "verify: $(curl -sS -m 35 -o /tmp/qsr-verify.json -w 'http=%{http_code}' 'https://api.qsr.web.id/alight/verify?apikey=qsr&email=personaam.audit@example.com&link=https%3A%2F%2Fexample.com%2Ffake-token') body=$(head -c 400 /tmp/qsr-verify.json)"
-          say "send-tanpa-apikey: $(curl -sS -m 35 -o /tmp/qsr-nokey.json -w 'http=%{http_code}' 'https://api.qsr.web.id/alight/send?email=personaam.audit@example.com') body=$(head -c 300 /tmp/qsr-nokey.json)"
+          say "== 9. API premium via server Persona AM =="
+          say "send-email-salah: $(curl -sS -m 20 -o /tmp/p1.json -w 'http=%{http_code}' -X POST -H 'Content-Type: application/json' -d '{"email":"bukan-email"}' "$BASE/api/premium/send") body=$(cat /tmp/p1.json)"
+          say "send-non-gmail: $(curl -sS -m 20 -o /tmp/p2.json -w 'http=%{http_code}' -X POST -H 'Content-Type: application/json' -d '{"email":"x@example.com"}' "$BASE/api/premium/send") body=$(cat /tmp/p2.json)"
+          say "send-valid: $(curl -sS -m 40 -o /tmp/p3.json -w 'http=%{http_code}' -X POST -H 'Content-Type: application/json' -d '{"email":"personaam.smoke.20261218@gmail.com"}' "$BASE/api/premium/send") body=$(cat /tmp/p3.json)"
+          say "verify-link-palsu: $(curl -sS -m 40 -o /tmp/p4.json -w 'http=%{http_code}' -X POST -H 'Content-Type: application/json' -d '{"email":"personaam.smoke.20261218@gmail.com","link":"https://example.com/fake"}' "$BASE/api/premium/verify") body=$(cat /tmp/p4.json)"
+          say "verify-link-http: $(curl -sS -m 20 -o /tmp/p5.json -w 'http=%{http_code}' -X POST -H 'Content-Type: application/json' -d '{"email":"personaam.smoke.20261218@gmail.com","link":"http://example.com/x"}' "$BASE/api/premium/verify") body=$(cat /tmp/p5.json)"
 
       - name: Commit results
         run: |

@@ -27,11 +27,11 @@ export const TROUBLESHOOT = [
 export const FAQ = [
   {
     q: "Apakah Persona AM bisa mengaktifkan Premium untukku?",
-    a: "Tidak. Persona AM tidak menawarkan aktivasi otomatis, tidak meminta email, password, maupun magic link login. Aktivitas premium hanya dilakukan resmi di dalam aplikasi Alight Motion melalui toko aplikasi.",
+    a: "Persona AM membantu proses aktivasinya: permintaan magic link dikirim ke email Gmail kamu lewat layanan qsr, dan link yang kamu tempel diproses lewat server kami. Status “Premium aktif” hanya muncul bila server verifikasi benar-benar mengonfirmasi. Persona AM tidak pernah meminta password.",
   },
   {
-    q: "Mengapa dulu ada fitur email & magic link?",
-    a: "Versi lama alat komunitas mengirim magic link login ke layanan pihak ketiga. Alur itu berisiko tinggi (magic link = akses akun) dan sengaja TIDAK dibawa ke Persona AM. Jangan pernah memberikan magic link login ke siapa pun.",
+    q: "Apakah email dan magic link saya aman?",
+    a: "Email dan magic link hanya dikirim lewat HTTPS ke layanan aktivasi (api.qsr.web.id) untuk proses ini — tidak dicatat ke log, tidak diteruskan ke pihak lain, dan tidak ada password yang diminta. Jangan pernah membagikan magic link ke siapa pun.",
   },
   {
     q: "Berapa harga langganan Premium?",
