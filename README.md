@@ -11,7 +11,7 @@ Proyek independen oleh **[TinoXD](https://github.com/tinotzy)** · v1.0.0
 
 | Fitur | Rute | Keterangan |
 | --- | --- | --- |
-| **AM Premium** | `/premium` | **Alur aktivasi lengkap**: input email Gmail → Kirim link (Tempel/Hapus, cooldown) → panel magic link → Proses verifikasi → status **Premium aktif hanya bila respons server mengonfirmasi**. Plus panduan langganan resmi, restore, troubleshooting, FAQ. Tanpa password. |
+| **AM Premium** | `/premium` | **Alur aktivasi lengkap**: input email Gmail → tombol **Aktivasi** (Tempel/Hapus, cooldown 30 dtk) → panel magic link → tombol **Aktivasi** (verifikasi) → status **Premium aktif hanya bila respons server mengonfirmasi**. Plus panduan langganan resmi, restore, troubleshooting, FAQ. Tanpa password. |
 | **AM Finder** | `/finder` | Cari link preset Alight Motion dari URL TikTok (validasi ketat, status layanan jujur, kartu preset dengan Buka/Salin/Bagikan/Simpan). |
 | **Downloader** | `/downloader` | Info video TikTok + pratinjau + unduh MP4/MP3 lewat proxy server dengan allowlist host. |
 | **Activity** | `/activity` | Riwayat pencarian: cari, filter favorit, hapus satu/semua (dengan konfirmasi), waktu & link tersimpan. |

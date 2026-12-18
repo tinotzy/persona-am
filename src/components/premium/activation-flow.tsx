@@ -6,8 +6,8 @@ import { Button } from "@/components/ui/button";
 
 /**
  * Alur AM PREMIUM (mengikuti file referensi):
- *  1. Input email Gmail + Tempel/Hapus + "Kirim link" (cooldown 30 dtk)
- *  2. Panel magic link + Tempel/Hapus + "Proses"
+ *  1. Input email Gmail + Tempel/Hapus + tombol "Aktivasi" (cooldown 30 dtk)
+ *  2. Panel magic link + Tempel/Hapus + tombol "Aktivasi" (proses verifikasi)
  *  3. Status verifikasi: hanya "Premium aktif" bila respons server mengonfirmasi
  *
  * Request lewat API server (/api/premium/send, /api/premium/verify) —
@@ -257,7 +257,7 @@ export function ActivationFlow() {
               </Button>
             </div>
             <Button type="submit" variant="accent" block loading={sending} disabled={sendDisabled}>
-              {cooldown > 0 ? `Tunggu ${cooldown} dtk` : sending ? "Mengirim…" : "Kirim link"}
+              {cooldown > 0 ? `Tunggu ${cooldown} dtk` : sending ? "Mengirim…" : "Aktivasi"}
             </Button>
           </form>
         ) : (
@@ -304,7 +304,7 @@ export function ActivationFlow() {
                 </Button>
               </div>
               <Button type="submit" variant="accent" block loading={verifying}>
-                {verifying ? "Memproses…" : "Proses"}
+                {verifying ? "Memproses…" : "Aktivasi"}
               </Button>
             </form>
           ) : (
