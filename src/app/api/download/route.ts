@@ -162,6 +162,23 @@ export async function GET(request: Request): Promise<Response> {
       return new Response(stubStream, { status: 200, headers });
     }
 
+    // DIAGNOSTIK: &diag=stubtext → stream teks polos (menguji pipeline
+    // streaming tanpa konten biner).
+    if (searchParams.get("diag") === "stubtext") {
+      const payload = new TextEncoder().encode("STREAM_TEXT_OK_200").buffer;
+      const stubStream = new ReadableStream<Uint8Array>({
+        start(controller) {
+          controller.enqueue(new Uint8Array(payload));
+          controller.close();
+        },
+      });
+      const textHeaders = new Headers({
+        "Content-Type": "text/plain; charset=utf-8",
+        "Cache-Control": "no-store",
+      });
+      return new Response(stubStream, { status: 200, headers: textHeaders });
+    }
+
     // Catatan: Content-Length TIDAK di-set manual — platform (Vercel) dapat
     // mengompresi respons sehingga panjang badan berbeda; biarkan transfer
     // encoding yang menghitung.
