@@ -3,6 +3,9 @@ name: smoke-live
 # Uji API live terhadap deployment Vercel (endpoint produksi).
 on:
   workflow_dispatch:
+  push:
+    branches: [arena/45477047-persona-am]
+    paths: [".github/workflows/smoke.yml"]
 
 jobs:
   smoke:
