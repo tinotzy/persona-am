@@ -1,4 +1,4 @@
-commit=d50477f69e893878cdcddb753e9155bbe37c02cd run=50219948886 at=2026-12-18T03:48:50Z
+commit=24b6335582b72bb74037ac4a68e516fef39fbfa8 run=50221148282 at=2026-12-18T03:58:51Z
 
 == 1. GET / ==
 status=307 redirect=https://persona-am.vercel.app/finder
@@ -6,12 +6,12 @@ status=307 redirect=https://persona-am.vercel.app/finder
 {"ok":false,"error":{"code":"invalid_url","message":"Link TikTok tidak valid. Contoh: https://vt.tiktok.com/xxxx"}} [status=400]
 == 3. /api/video real ==
 status=200 body={"ok":true,"url":"https://www.tiktok.com/@zin.ru4/video/7353172179426544902","video":{"id":"7353172179426544902","title":"PRESET🎟 https://alight.link/JYNov7iKnhd1BxkX9 #alightmotionpreset #lyrics #alightmotion_edit #5mb #am #preset #tumb
-play=https://v16m.tiktokcdn-us.com/42a97c045c3463bddface3796459ae2a/6b2501ba/video/to...
+play=https://v16m.tiktokcdn-us.com/ef2c5808eba9df87b79cdfd9fade85a5/6b250410/video/to...
 == 4. /api/download meta=1 ==
-{"ok":true,"contentType":"video/mp4","contentLength":5346815,"fileName":"persona-am-video-1797565736992.mp4"} [status=200]
+{"ok":true,"contentType":"video/mp4","contentLength":5346815,"fileName":"persona-am-video-1797566335568.mp4"} [status=200]
 == 5. /api/download stream range 0-4095 ==
 curl_exit=0
-headers: HTTP/2 200 |content-disposition: attachment; filename="persona-am-video-1797565737339.mp4"|content-type: video/mp4|x-content-type-options: nosniff|
+headers: HTTP/2 200 |content-disposition: attachment; filename="persona-am-video-1797566335841.mp4"|content-type: video/mp4|x-content-type-options: nosniff|
 bytes=5346815
 magic=b'\x00\x00\x00 ftypisom'
 == 6. security headers /finder ==
@@ -33,3 +33,26 @@ content-security-policy: default-src 'self'; script-src 'self' 'unsafe-inline'; 
 label: Aktivasi Premium
 kelas: btn btn-accent   
 play-store-cta: Buka di Play Store
+== 9. audit API qsr (referensi AM Premium) ==
+send: http=200 body={
+  "status": true,
+  "creator": "⋆ yūnn. - t.me/q_sra",
+  "domain": "https://api.qsr.web.id",
+  "message": "Magic link berhasil dikirim ke email!",
+  "data": {
+    "email": "personaam.audit@example.com",
+    "note": "Cek inbox/spam, klik link lalu gunakan /alight/verify untuk aktivasi"
+  }
+}
+verify: http=400 body={
+  "status": false,
+  "creator": "⋆ yūnn. - t.me/q_sra",
+  "domain": "https://api.qsr.web.id",
+  "error": "Gagal mengekstrak oobCode."
+}
+send-tanpa-apikey: http=200 body={
+  "status": false,
+  "creator": "⋆ yūnn. - t.me/q_sra",
+  "domain": "https://api.qsr.web.id",
+  "error": "Apikey invalid"
+}
