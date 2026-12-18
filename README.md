@@ -124,6 +124,14 @@ Tidak ada secret yang di-commit. Gunakan `.env.local` bila menambah variabel di 
 3. (Opsional) isi Environment Variables dari tabel di atas.
 4. **Deploy.** Build kompatibel dengan Vercel (Node 20+).
 
+### Smoke test live
+
+Workflow `.github/workflows/smoke.yml` (`smoke-live`) menguji endpoint produksi secara berkala:
+
+- Menjalankan `curl` ke `https://persona-am.vercel.app` (redirect `/`, validasi input, `/api/video`, `/api/download` meta + stream byte-nyata, header keamanan, semua halaman).
+- Hasil terakhir selalu di-commit ke [`results/smoke-latest.txt`](results/smoke-latest.txt).
+- Cara menjalankan ulang: ubah/ sentuh `results/smoke-latest.txt` lalu push ke branch ini (atau jalankan via **Actions → smoke-live → Run workflow** setelah merge ke `main`).
+
 ## PWA
 
 - Manifest: `/manifest.webmanifest` (display `standalone`, tema `#0a0a0b`).

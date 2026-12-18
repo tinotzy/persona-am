@@ -62,6 +62,13 @@ jobs:
           say "== 6. security headers /finder =="
           say "$(curl -s -D - -o /dev/null "$BASE/finder" | grep -iE 'content-security-policy|x-frame|x-content-type|referrer' | tr '\n' '|')"
 
+          say "== 7. semua halaman =="
+          for p in premium finder downloader activity favorites library settings guide developer offline; do
+            say "/$p -> $(curl -s -o /dev/null -w '%{http_code}' "$BASE/$p")"
+          done
+          say "/opengraph-image -> $(curl -s -o /dev/null -w '%{http_code}' "$BASE/opengraph-image")"
+          say "/manifest.webmanifest -> $(curl -s -o /dev/null -w '%{http_code}' "$BASE/manifest.webmanifest")"
+
       - name: Commit results
         run: |
           set +e

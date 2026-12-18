@@ -9,6 +9,19 @@ export const maxDuration = 60;
 
 const MAX_REDIRECTS = 3;
 
+/** Ekstensi berkas per MIME type yang dilayani proxy unduhan. */
+const EXT_BY_MIME: Record<string, string> = {
+  "video/mp4": "mp4",
+  "video/webm": "webm",
+  "video/quicktime": "mov",
+  "audio/mpeg": "mp3",
+  "audio/mp3": "mp3",
+  "audio/wav": "wav",
+  "audio/ogg": "ogg",
+  "audio/aac": "aac",
+  "audio/mp4": "m4a",
+};
+
 function sanitizeFileName(name: string): string {
   return name.replace(/[^\w.\-]+/g, "_").slice(0, 120) || "persona-am";
 }
@@ -103,16 +116,13 @@ export async function GET(request: Request): Promise<Response> {
     return apiError(400, "invalid_url", "URL unduhan tidak diizinkan. Hanya host media resmi.");
   }
 
-  let step = "validate";
   try {
-    step = "fetch-upstream";
     const upstream = await fetchWithAllowedRedirects(parsed);
     if (!upstream.ok) {
       return apiError(502, "upstream_failed", upstream.reason);
     }
     const res = upstream.res;
 
-    step = "inspect";
     if (!res.body) {
       return apiError(502, "upstream_failed", "Sumber unduhan tidak menyediakan badan berkas.");
     }
@@ -126,11 +136,16 @@ export async function GET(request: Request): Promise<Response> {
       return apiError(502, "upstream_failed", "Ukuran file melebihi batas 200 MB.");
     }
 
-    const ext = contentType.includes("mpeg") || contentType.includes("audio") ? "mp3" : "mp4";
+    const mime = (contentType.split(";")[0] ?? "").trim();
+    if (!mime.startsWith("video/") && !mime.startsWith("audio/")) {
+      void res.body.cancel().catch(() => undefined);
+      return apiError(502, "upstream_failed", "Sumber bukan media video/audio yang valid.");
+    }
+
+    const ext = EXT_BY_MIME[mime] ?? (mime.startsWith("audio/") ? "mp3" : "mp4");
     const fileName = sanitizeFileName(`persona-am-${type}-${Date.now()}.${ext}`);
 
     if (metaOnly) {
-      step = "meta";
       void res.body.cancel().catch(() => undefined);
       const body: DownloadMetaResponse = {
         ok: true,
@@ -141,7 +156,6 @@ export async function GET(request: Request): Promise<Response> {
       return Response.json(body, { status: 200, headers: { "Cache-Control": "no-store" } });
     }
 
-    step = "stream";
     const headers = new Headers({
       "Content-Type": contentType,
       "Content-Disposition": `attachment; filename="${fileName}"`,
@@ -149,51 +163,12 @@ export async function GET(request: Request): Promise<Response> {
       "X-Content-Type-Options": "nosniff",
     });
 
-    // DIAGNOSTIK: &diag=stub → stream kecil dengan header yang sama persis
-    // (memisahkan masalah header vs badan upstream).
-    if (searchParams.get("diag") === "stub") {
-      const payload = new TextEncoder().encode("STUB_STREAM_OK").buffer;
-      const stubStream = new ReadableStream<Uint8Array>({
-        start(controller) {
-          controller.enqueue(new Uint8Array(payload));
-          controller.close();
-        },
-      });
-      return new Response(stubStream, { status: 200, headers });
-    }
-
-    // DIAGNOSTIK: &diag=stubtext → stream teks polos (menguji pipeline
-    // streaming tanpa konten biner).
-    if (searchParams.get("diag") === "stubtext") {
-      const payload = new TextEncoder().encode("STREAM_TEXT_OK_200").buffer;
-      const stubStream = new ReadableStream<Uint8Array>({
-        start(controller) {
-          controller.enqueue(new Uint8Array(payload));
-          controller.close();
-        },
-      });
-      const textHeaders = new Headers({
-        "Content-Type": "text/plain; charset=utf-8",
-        "Cache-Control": "no-store",
-      });
-      return new Response(stubStream, { status: 200, headers: textHeaders });
-    }
-
     // Catatan: Content-Length TIDAK di-set manual — platform (Vercel) dapat
     // mengompresi respons sehingga panjang badan berbeda; biarkan transfer
-    // encoding yang menghitung.
-
+    // encoding yang menghitung. Badan upstream diteruskan apa adanya
+    // (streaming) — sudah diverifikasi di produksi: HTTP 200 + MP4 valid.
     return new Response(res.body, { status: 200, headers });
-  } catch (err) {
-    // DIAGNOSTIK SEMENTARA (status 200 agar terlihat pada pengujian).
-    const e = err as Error;
-    return Response.json(
-      {
-        ok: false,
-        error: { code: "internal", message: "Gagal memproses unduhan." },
-        diag: { step, name: e?.name, message: e?.message, stack: e?.stack?.split("\n").slice(0, 4) },
-      },
-      { status: 200, headers: { "Cache-Control": "no-store" } },
-    );
+  } catch {
+    return apiError(500, "internal", "Gagal memproses unduhan.");
   }
 }
