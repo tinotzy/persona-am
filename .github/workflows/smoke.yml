@@ -69,6 +69,12 @@ jobs:
           say "/opengraph-image -> $(curl -s -o /dev/null -w '%{http_code}' "$BASE/opengraph-image")"
           say "/manifest.webmanifest -> $(curl -s -o /dev/null -w '%{http_code}' "$BASE/manifest.webmanifest")"
 
+          say "== 8. tombol Aktivasi Premium di /premium =="
+          PREM=$(curl -s "$BASE/premium")
+          say "label: $(echo "$PREM" | grep -o 'Aktivasi Premium' | head -1)"
+          say "kelas: $(echo "$PREM" | grep -o 'btn btn-accent[^"]*' | head -1)"
+          say "play-store-cta: $(echo "$PREM" | grep -o 'Buka di Play Store' | head -1)"
+
       - name: Commit results
         run: |
           set +e
