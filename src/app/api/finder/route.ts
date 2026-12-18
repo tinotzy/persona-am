@@ -6,7 +6,8 @@ import { extractPresetUrls, parseTikTokUrl } from "@/lib/validation";
 import type { FinderResponse } from "@/types";
 
 export const dynamic = "force-dynamic";
-export const maxDuration = 30;
+// Pemindaian komentar upstream lambat (>12s terverifikasi) — beri ruang napas.
+export const maxDuration = 60;
 
 /**
  * GET /api/finder?url=<tiktok-url>
