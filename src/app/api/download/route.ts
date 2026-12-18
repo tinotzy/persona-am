@@ -147,9 +147,9 @@ export async function GET(request: Request): Promise<Response> {
       "Cache-Control": "no-store",
       "X-Content-Type-Options": "nosniff",
     });
-    if (contentLength && Number.isFinite(contentLength)) {
-      headers.set("Content-Length", String(contentLength));
-    }
+    // Catatan: Content-Length TIDAK di-set manual — platform (Vercel) dapat
+    // mengompresi respons sehingga panjang badan berbeda; biarkan transfer
+    // encoding yang menghitung.
 
     return new Response(res.body, { status: 200, headers });
   } catch {
