@@ -1,4 +1,4 @@
-commit=b67a7ceb335f2669cd3864f6a444d8a273e70291 run=50251167549 at=2026-12-18T07:48:33Z
+commit=0ab82863d2411c0ee8d3a2ffcd028b5e80380bf3 run=50252097305 at=2026-12-18T07:55:10Z
 
 == 1. GET / ==
 status=307 redirect=https://persona-am.vercel.app/finder
@@ -6,12 +6,12 @@ status=307 redirect=https://persona-am.vercel.app/finder
 {"ok":false,"error":{"code":"invalid_url","message":"Link TikTok tidak valid. Contoh: https://vt.tiktok.com/xxxx"}} [status=400]
 == 3. /api/video real ==
 status=200 body={"ok":true,"url":"https://www.tiktok.com/@zin.ru4/video/7353172179426544902","video":{"id":"7353172179426544902","title":"PRESET🎟 https://alight.link/JYNov7iKnhd1BxkX9 #alightmotionpreset #lyrics #alightmotion_edit #5mb #am #preset #tumb
-play=https://v16m.tiktokcdn-us.com/042f5de509f41e4e707f0d85393eba4d/6b2539e6/video/to...
+play=https://v16m.tiktokcdn-us.com/3164eaaa0249f5f1e4dfee517270c2f7/6b253b73/video/to...
 == 4. /api/download meta=1 ==
-{"ok":true,"contentType":"video/mp4","contentLength":5346815,"fileName":"persona-am-video-1797580116931.mp4"} [status=200]
+{"ok":true,"contentType":"video/mp4","contentLength":5346815,"fileName":"persona-am-video-1797580513915.mp4"} [status=200]
 == 5. /api/download stream range 0-4095 ==
 curl_exit=0
-headers: HTTP/2 200 |content-disposition: attachment; filename="persona-am-video-1797580117335.mp4"|content-type: video/mp4|x-content-type-options: nosniff|
+headers: HTTP/2 200 |content-disposition: attachment; filename="persona-am-video-1797580514030.mp4"|content-type: video/mp4|x-content-type-options: nosniff|
 bytes=5346815
 magic=b'\x00\x00\x00 ftypisom'
 == 6. security headers /finder ==
@@ -36,9 +36,14 @@ form-email: placeholder="nama@gmail.com"
 tombol-aktivasi: <span>Aktivasi</span>
 tombol-tempel: Tempel
 status-box: Status aktivasi akan tampil di sini
+== 8b. tidak ada tautan GitHub repo di halaman ==
+/premium github-links=2 (harus 0)
+/developer github-links=2 (harus 0)
+/guide github-links=2 (harus 0)
+/finder github-links=2 (harus 0)
 == 9. API premium via server Persona AM ==
 send-email-salah: http=400 body={"ok":false,"error":{"code":"invalid_email","message":"Format email tidak valid. Contoh yang benar: nama@gmail.com"}}
 send-non-gmail: http=400 body={"ok":false,"error":{"code":"invalid_email","message":"Gunakan email Gmail (@gmail.com)."}}
-send-valid: http=200 body={"ok":true,"outcome":"ok","message":"Magic link berhasil dikirim ke email!"}
+send-valid: http=200 body={"ok":true,"outcome":"fail","message":"Tunggu 5 menit 9 detik sebelum kirim ulang"}
 verify-link-palsu: http=200 body={"ok":true,"outcome":"fail","message":"Gagal mengekstrak oobCode."}
 verify-link-http: http=400 body={"ok":false,"error":{"code":"invalid_link","message":"Magic link tidak valid. Hanya link https:// yang diterima."}}
