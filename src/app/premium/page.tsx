@@ -3,7 +3,7 @@ import { Crown, RotateCcw, ShieldCheck, Store, Wrench, Zap } from "lucide-react"
 import { PageHeader } from "@/components/ui/logo";
 import { Accordion } from "@/components/premium/accordion";
 import { ActivationFlow } from "@/components/premium/activation-flow";
-import { PLAY_STORE_URL, REPO_URL } from "@/lib/constants";
+import { PLAY_STORE_URL } from "@/lib/constants";
 import { FAQ, RESTORE, STEPS, TROUBLESHOOT } from "@/lib/premium-content";
 
 export const metadata: Metadata = {
@@ -145,15 +145,6 @@ export default function PremiumPage() {
             className="text-dim underline underline-offset-2 hover:text-ink"
           >
             Alight Motion di Google Play
-          </a>
-          {" · "}
-          <a
-            href={REPO_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-dim underline underline-offset-2 hover:text-ink"
-          >
-            repositori Persona AM
           </a>
           .
         </p>

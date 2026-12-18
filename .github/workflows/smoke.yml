@@ -78,6 +78,14 @@ jobs:
           say "tombol-tempel: $(echo "$PREM" | grep -o 'Tempel' | head -1)"
           say "status-box: $(echo "$PREM" | grep -o 'Status aktivasi akan tampil di sini' | head -1)"
 
+          say "== 8b. tidak ada tautan GitHub repo di halaman =="
+          for p in premium developer guide; do
+            n=$(curl -s "$BASE/$p" | grep -c 'github.com/tinotzy' || true)
+            say "/$p github-links=$n (harus 0)"
+          done
+          FOOT=$(curl -s "$BASE/finder" | grep -c 'github.com/tinotzy' || true)
+          say "/finder github-links=$FOOT (harus 0)"
+
           say "== 9. API premium via server Persona AM =="
           say "send-email-salah: $(curl -sS -m 20 -o /tmp/p1.json -w 'http=%{http_code}' -X POST -H 'Content-Type: application/json' -d '{"email":"bukan-email"}' "$BASE/api/premium/send") body=$(cat /tmp/p1.json)"
           say "send-non-gmail: $(curl -sS -m 20 -o /tmp/p2.json -w 'http=%{http_code}' -X POST -H 'Content-Type: application/json' -d '{"email":"x@example.com"}' "$BASE/api/premium/send") body=$(cat /tmp/p2.json)"

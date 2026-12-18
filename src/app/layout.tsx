@@ -3,7 +3,7 @@ import { AppFrame } from "@/components/layout/app-frame";
 import { SettingsProvider } from "@/components/providers/settings-provider";
 import { ToastProvider } from "@/components/providers/toast-provider";
 import { DataStoreProvider } from "@/components/providers/data-store-provider";
-import { APP_NAME, DISCLAIMER, DEVELOPER, REPO_URL } from "@/lib/constants";
+import { APP_NAME, DISCLAIMER, DEVELOPER } from "@/lib/constants";
 
 // Font self-host (di-bundle saat build — tanpa permintaan runtime ke Google).
 import "@fontsource-variable/inter";
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   description:
     "Persona AM: cari preset Alight Motion dari video TikTok, unduh video/audio, kelola riwayat dan favorit. Proyek independen oleh TinoXD.",
   applicationName: APP_NAME,
-  authors: [{ name: DEVELOPER, url: REPO_URL }],
+  authors: [{ name: DEVELOPER }],
   keywords: ["Alight Motion", "preset", "TikTok", "Persona AM", "TinoXD", "editor"],
   manifest: "/manifest.webmanifest",
   appleWebApp: {

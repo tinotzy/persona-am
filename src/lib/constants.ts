@@ -3,7 +3,6 @@
 export const APP_NAME = "Persona AM";
 export const APP_VERSION = "1.0.0";
 export const DEVELOPER = "TinoXD";
-export const REPO_URL = "https://github.com/tinotzy/persona-am";
 export const PLAY_STORE_URL =
   "https://play.google.com/store/apps/details?id=com.alightcreative.motion";
 

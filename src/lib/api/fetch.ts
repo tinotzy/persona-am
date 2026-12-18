@@ -29,7 +29,7 @@ export async function fetchText(
       redirect: "follow",
       headers: {
         Accept: "*/*",
-        "User-Agent": "PersonaAM/1.0 (+https://github.com/tinotzy/persona-am)",
+        "User-Agent": "PersonaAM/1.0",
         ...(init?.headers ?? {}),
       },
       cache: "no-store",

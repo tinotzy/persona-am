@@ -47,7 +47,7 @@ async function fetchWithAllowedRedirects(initialUrl: string): Promise<
         signal: AbortSignal.timeout(25_000),
         headers: {
           Accept: "*/*",
-          "User-Agent": "PersonaAM/1.0 (+https://github.com/tinotzy/persona-am)",
+          "User-Agent": "PersonaAM/1.0",
         },
       });
     } catch (err) {

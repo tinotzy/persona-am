@@ -3,7 +3,6 @@ import {
   Bookmark,
   Clock,
   Download,
-  Github,
   Heart,
   Search,
   ShieldCheck,
@@ -11,7 +10,7 @@ import {
   Terminal,
 } from "lucide-react";
 import { LogoMark } from "@/components/ui/logo";
-import { APP_VERSION, DEVELOPER, DISCLAIMER, REPO_URL } from "@/lib/constants";
+import { APP_VERSION, DEVELOPER, DISCLAIMER } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "Developer — Tentang Persona AM",
@@ -80,11 +79,7 @@ export default function DeveloperPage() {
           responsif untuk Android, dan tanpa login.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2.5">
-          <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="btn btn-solid">
-            <Github size={15} aria-hidden />
-            <span>Repository GitHub</span>
-          </a>
-          <a href="/guide" className="btn btn-outline">
+          <a href="/guide" className="btn btn-solid">
             Panduan penggunaan
           </a>
         </div>
@@ -122,7 +117,6 @@ export default function DeveloperPage() {
           {[
             ["Versi", `v${APP_VERSION} (Persona AM)`],
             ["Developer", DEVELOPER],
-            ["Repo", "github.com/tinotzy/persona-am"],
             ["Status", "Proyek independen — bukan produk resmi Alight Motion"],
             ...STACK,
           ].map(([k, v]) => (
