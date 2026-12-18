@@ -1,0 +1,84 @@
+name: smoke-live
+
+# Uji API live terhadap deployment Vercel (endpoint produksi).
+# Hasil ditulis ke results/smoke-latest.txt dan di-commit ke branch ini
+# agar bisa dibaca langsung (log runner tidak dapat diunduh dari sandbox).
+on:
+  workflow_dispatch:
+  push:
+    branches: [arena/45477047-persona-am]
+    paths: [".github/workflows/smoke.yml", "results/**"]
+
+permissions:
+  contents: write
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Hit live endpoints
+        run: |
+          set +e
+          OUT="$GITHUB_WORKSPACE/results/smoke-latest.txt"
+          mkdir -p "$(dirname "$OUT")"
+          : > "$OUT"
+          say() { echo "$@" >> "$OUT"; }
+          BASE="https://persona-am.vercel.app"
+          TIK="https://www.tiktok.com/@zin.ru4/video/7353172179426544902"
+          enc() { python3 -c 'import urllib.parse,sys;print(urllib.parse.quote(sys.argv[1],safe=""))' "$1"; }
+          say "commit=$GITHUB_SHA run=$GITHUB_RUN_ID at=$(date -u +%FT%TZ)"
+
+          say ""
+          say "== 1. GET / =="
+          say "status=$(curl -s -o /dev/null -w '%{http_code}' "$BASE/") redirect=$(curl -s -o /dev/null -w '%{redirect_url}' "$BASE/")"
+
+          say "== 2. /api/finder invalid =="
+          say "$(curl -s -w ' [status=%{http_code}]' "$BASE/api/finder?url=nope")"
+
+          say "== 3. /api/video real =="
+          code=$(curl -s -o /tmp/video.json -w '%{http_code}' "$BASE/api/video?url=$(enc "$TIK")")
+          say "status=$code body=$(head -c 240 /tmp/video.json)"
+
+          PLAY=$(python3 -c "import json;print(json.load(open('/tmp/video.json'))['video']['play'])" 2>/dev/null)
+          if [ -z "${PLAY:-}" ]; then
+            say "GAGAL ambil play URL"
+          else
+            say "play=${PLAY:0:80}..."
+
+            say "== 4. /api/download meta=1 =="
+            say "$(curl -s -w ' [status=%{http_code}]' "$BASE/api/download?meta=1&url=$(enc "$PLAY")")"
+
+            say "== 5. /api/download stream range 0-4095 =="
+            curl -s -r 0-4095 -D /tmp/h.txt -o /tmp/part.bin "$BASE/api/download?url=$(enc "$PLAY")"
+            say "curl_exit=$?"
+            say "headers: $(grep -iE '^HTTP|content-type|content-disposition|content-length' /tmp/h.txt | tr '\n' '|')"
+            say "bytes=$(wc -c < /tmp/part.bin)"
+            say "magic=$(python3 -c "print(open('/tmp/part.bin','rb').read(12))")"
+          fi
+
+          say "== 6. security headers /finder =="
+          say "$(curl -s -D - -o /dev/null "$BASE/finder" | grep -iE 'content-security-policy|x-frame|x-content-type|referrer' | tr '\n' '|')"
+
+          say "== 7. semua halaman =="
+          for p in premium finder downloader activity favorites library settings guide developer offline; do
+            say "/$p -> $(curl -s -o /dev/null -w '%{http_code}' "$BASE/$p")"
+          done
+          say "/opengraph-image -> $(curl -s -o /dev/null -w '%{http_code}' "$BASE/opengraph-image")"
+          say "/manifest.webmanifest -> $(curl -s -o /dev/null -w '%{http_code}' "$BASE/manifest.webmanifest")"
+
+      - name: Commit results
+        run: |
+          set +e
+          cd "$GITHUB_WORKSPACE"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add results/smoke-latest.txt
+          if git diff --cached --quiet; then
+            echo "no changes"
+          else
+            git commit -m "ci(smoke): update live results [skip ci]"
+            git push
+          fi
